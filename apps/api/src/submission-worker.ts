@@ -61,11 +61,11 @@ async function processSubmission(prisma: PrismaClient, io: Server, submissionId:
       const event = await tx.event.findFirst({ orderBy: { createdAt: "asc" }, select: { scoreResetAt: true, creditBonusAwardedAt: true } });
       const scoringStart = event?.scoreResetAt ?? new Date(0);
       const assignments = await tx.teamProblem.findMany({ where: { teamId: submission.teamId }, include: { problem: true } });
-      const submissions = await tx.submission.findMany({ where: { teamId: submission.teamId, kind: "SUBMIT", createdAt: { gte: scoringStart }, status: { in: ["ACCEPTED", "PARTIAL", "WRONG_ANSWER"] } }, orderBy: { createdAt: "asc" } });
+      const submissions = await tx.submission.findMany({ where: { teamId: submission.teamId, kind: "SUBMIT", createdAt: { gte: scoringStart }, status: { in: ["ACCEPTED", "PARTIAL", "WRONG_ANSWER", "RUNTIME_ERROR", "TIME_LIMIT", "MEMORY_LIMIT"] } }, orderBy: { createdAt: "asc" } });
       const bestByProblem = new Map<string, (typeof submissions)[number]>();
       for (const row of submissions) {
         const previous = bestByProblem.get(row.problemId);
-        if (!previous || row.score > previous.score) bestByProblem.set(row.problemId, row);
+        if (!previous || row.score > previous.score || (row.score === previous.score && row.status === "ACCEPTED" && previous.status !== "ACCEPTED")) bestByProblem.set(row.problemId, row);
       }
       let solution = 0; let timing = 0;
       for (const assignment of assignments) {

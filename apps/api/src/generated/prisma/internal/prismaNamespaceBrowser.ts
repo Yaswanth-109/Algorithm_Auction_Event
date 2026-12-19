@@ -169,6 +169,7 @@ export type EventSettingsScalarFieldEnum = (typeof EventSettingsScalarFieldEnum)
 export const PowerCardScalarFieldEnum = {
   id: 'id',
   eventId: 'eventId',
+  cardCode: 'cardCode',
   name: 'name',
   description: 'description',
   imageData: 'imageData',
@@ -198,6 +199,7 @@ export const ProblemScalarFieldEnum = {
   inputFormat: 'inputFormat',
   outputFormat: 'outputFormat',
   constraints: 'constraints',
+  hint: 'hint',
   sampleExamples: 'sampleExamples',
   startingBid: 'startingBid',
   maxBid: 'maxBid',
@@ -271,6 +273,7 @@ export const TeamCardScalarFieldEnum = {
   id: 'id',
   teamId: 'teamId',
   cardId: 'cardId',
+  unassignedAt: 'unassignedAt',
   activatedAt: 'activatedAt',
   usesRemaining: 'usesRemaining'
 } as const

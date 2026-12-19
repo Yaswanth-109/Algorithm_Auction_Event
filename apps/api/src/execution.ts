@@ -36,15 +36,15 @@ function localCommand(language: string) {
     case "PYTHON": return { filename: "main.py", command: ["python3", "-B", "/workspace/main.py"] };
     case "JAVA": return {
       filename: "Main.java",
-      command: ["sh", "-c", "javac -J-Xmx256m -J-XX:ActiveProcessorCount=1 Main.java 2>/tmp/compile.err || { cat /tmp/compile.err >&2; exit 86; }; exec java -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -Xmx256m -cp /workspace Main"],
+      command: ["sh", "-c", "javac -J-Xmx256m -J-XX:ActiveProcessorCount=1 -d /tmp Main.java 2>/tmp/compile.err || { cat /tmp/compile.err >&2; exit 86; }; exec java -XX:ActiveProcessorCount=1 -XX:+UseSerialGC -Xmx256m -cp /tmp Main"],
     };
     case "C": return {
       filename: "main.c",
-      command: ["sh", "-c", "gcc -std=c17 -O2 -pipe main.c -o /workspace/main 2>/tmp/compile.err || { cat /tmp/compile.err >&2; exit 86; }; exec ./main"],
+      command: ["sh", "-c", "gcc -std=c17 -O2 -pipe main.c -o /tmp/main 2>/tmp/compile.err || { cat /tmp/compile.err >&2; exit 86; }; exec /tmp/main"],
     };
     case "CPP": return {
       filename: "main.cpp",
-      command: ["sh", "-c", "g++ -std=c++20 -O2 -pipe main.cpp -o /workspace/main 2>/tmp/compile.err || { cat /tmp/compile.err >&2; exit 86; }; exec ./main"],
+      command: ["sh", "-c", "g++ -std=c++20 -O2 -pipe main.cpp -o /tmp/main 2>/tmp/compile.err || { cat /tmp/compile.err >&2; exit 86; }; exec /tmp/main"],
     };
     default: throw new Error("Unsupported programming language");
   }
@@ -70,7 +70,7 @@ async function executeInDocker(source: string, language: string, stdin: string):
       "--pids-limit", "64", "--ulimit", "core=0", "--ulimit", "fsize=10485760:10485760",
       "--read-only", "--security-opt", "no-new-privileges", "--cap-drop", "ALL",
       "--user", "65534:65534", "--env", "HOME=/tmp", "--tmpfs", "/tmp:rw,exec,nosuid,nodev,size=64m,mode=1777",
-      "--mount", `type=bind,source=${directory},target=/workspace`, "--workdir", "/workspace",
+      "--mount", `type=bind,source=${directory},target=/workspace,readonly`, "--workdir", "/workspace",
       env.LOCAL_EXECUTION_IMAGE, ...spec.command,
     ];
 

@@ -11,7 +11,7 @@ export default function TeamFlowNav({ current, availableCredits }: { current: Te
     { id: "allocations", label: "MY ALLOTMENTS", href: "/allocations" },
   ];
   return <nav className="team-flow-nav" aria-label="Event pages">
-    <div className="flow-primary-links"><Link className="flow-floor-link" href="/dashboard">AUCTION FLOOR</Link><Link className="flow-leaderboard-link" href="/leaderboard">LEADERBOARD ↗</Link></div>
+    <div className="flow-primary-links"><Link className="flow-floor-link" href="/dashboard">EVENT HOME</Link><Link className="flow-leaderboard-link" href="/leaderboard">LEADERBOARD ↗</Link></div>
     <div className="flow-page-tabs"><span className="credit-chip flow-credit-chip"><i/>{availableCredits.toLocaleString()} <small>AVAILABLE CREDITS</small></span>{steps.map((step, index) => <Link key={step.id} href={step.href} aria-current={current === step.id ? "page" : undefined} className={current === step.id ? "active" : ""}><small>0{index + 1}</small>{step.label}</Link>)}</div>
   </nav>;
 }

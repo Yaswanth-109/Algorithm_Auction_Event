@@ -32,12 +32,18 @@ export function createSubmissionRouters(prisma: PrismaClient) {
       if (!input.success || !idempotencyKey.success) return res.status(400).json({ error: "Provide source code, a supported language, and an Idempotency-Key header" });
       const session = await prisma.codingSession.findFirst({ where: { id: String(req.params.sessionId), teamId: req.auth.teamId }, include: { problem: true } });
       if (!session) return res.status(404).json({ error: "Coding session not found" });
-      if (session.endedAt || session.deadlineAt <= new Date()) {
-        await prisma.$transaction([
-          prisma.codingSession.update({ where: { id: session.id }, data: { endedAt: session.endedAt ?? new Date() } }),
-          prisma.teamProblem.updateMany({ where: { teamId: session.teamId, problemId: session.problemId, status: "IN_PROGRESS" }, data: { status: "TIME_EXPIRED" } }),
-        ]);
-        return res.status(409).json({ error: "The server-side problem timer has expired" });
+      if (session.endedAt) return res.status(409).json({ error: "The server-side problem timer has expired" });
+      const now = new Date();
+      if (session.deadlineAt <= now) {
+        const expired = await prisma.$transaction(async (tx) => {
+          const updated = await tx.codingSession.updateMany({ where: { id: session.id, endedAt: null, deadlineAt: { lte: now } }, data: { endedAt: now } });
+          if (!updated.count) return false;
+          await tx.teamProblem.updateMany({ where: { teamId: session.teamId, problemId: session.problemId, status: "IN_PROGRESS" }, data: { status: "TIME_EXPIRED" } });
+          return true;
+        });
+        if (expired) return res.status(409).json({ error: "The server-side problem timer has expired" });
+        const refreshed = await prisma.codingSession.findUnique({ where: { id: session.id }, select: { endedAt: true, deadlineAt: true } });
+        if (!refreshed || refreshed.endedAt || refreshed.deadlineAt <= new Date()) return res.status(409).json({ error: "The server-side problem timer has expired" });
       }
       const [event, setting] = await Promise.all([
         prisma.event.findFirst({ orderBy: { createdAt: "asc" } }),
@@ -53,7 +59,7 @@ export function createSubmissionRouters(prisma: PrismaClient) {
       const result = await prisma.$transaction(async (tx) => {
         const old = await tx.submission.findUnique({ where: { idempotencyKey: idempotencyKey.data } });
         if (old) {
-          if (old.teamId !== req.auth!.teamId || old.problemId !== session.problemId || old.kind !== kind || old.source !== input.data.source || (kind === "RUN" && old.customInput !== (input.data.customInput ?? null))) throw Object.assign(new Error("Idempotency key was already used for a different submission"), { status: 409 });
+          if (old.teamId !== req.auth!.teamId || old.problemId !== session.problemId || old.kind !== kind || old.language !== input.data.language || old.source !== input.data.source || (kind === "RUN" && old.customInput !== (input.data.customInput ?? null))) throw Object.assign(new Error("Idempotency key was already used for a different submission"), { status: 409 });
           return old;
         }
         const created = await tx.submission.create({ data: {

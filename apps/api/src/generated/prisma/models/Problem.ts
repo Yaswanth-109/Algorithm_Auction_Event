@@ -54,6 +54,7 @@ export type ProblemMinAggregateOutputType = {
   inputFormat: string | null
   outputFormat: string | null
   constraints: string | null
+  hint: string | null
   startingBid: number | null
   maxBid: number | null
   timeLimitSeconds: number | null
@@ -76,6 +77,7 @@ export type ProblemMaxAggregateOutputType = {
   inputFormat: string | null
   outputFormat: string | null
   constraints: string | null
+  hint: string | null
   startingBid: number | null
   maxBid: number | null
   timeLimitSeconds: number | null
@@ -98,6 +100,7 @@ export type ProblemCountAggregateOutputType = {
   inputFormat: number
   outputFormat: number
   constraints: number
+  hint: number
   sampleExamples: number
   startingBid: number
   maxBid: number
@@ -141,6 +144,7 @@ export type ProblemMinAggregateInputType = {
   inputFormat?: true
   outputFormat?: true
   constraints?: true
+  hint?: true
   startingBid?: true
   maxBid?: true
   timeLimitSeconds?: true
@@ -163,6 +167,7 @@ export type ProblemMaxAggregateInputType = {
   inputFormat?: true
   outputFormat?: true
   constraints?: true
+  hint?: true
   startingBid?: true
   maxBid?: true
   timeLimitSeconds?: true
@@ -185,6 +190,7 @@ export type ProblemCountAggregateInputType = {
   inputFormat?: true
   outputFormat?: true
   constraints?: true
+  hint?: true
   sampleExamples?: true
   startingBid?: true
   maxBid?: true
@@ -295,6 +301,7 @@ export type ProblemGroupByOutputType = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint: string
   sampleExamples: runtime.JsonValue
   startingBid: number
   maxBid: number | null
@@ -341,6 +348,7 @@ export type ProblemWhereInput = {
   inputFormat?: Prisma.StringFilter<"Problem"> | string
   outputFormat?: Prisma.StringFilter<"Problem"> | string
   constraints?: Prisma.StringFilter<"Problem"> | string
+  hint?: Prisma.StringFilter<"Problem"> | string
   sampleExamples?: Prisma.JsonFilter<"Problem">
   startingBid?: Prisma.IntFilter<"Problem"> | number
   maxBid?: Prisma.IntNullableFilter<"Problem"> | number | null
@@ -373,6 +381,7 @@ export type ProblemOrderByWithRelationInput = {
   inputFormat?: Prisma.SortOrder
   outputFormat?: Prisma.SortOrder
   constraints?: Prisma.SortOrder
+  hint?: Prisma.SortOrder
   sampleExamples?: Prisma.SortOrder
   startingBid?: Prisma.SortOrder
   maxBid?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -410,6 +419,7 @@ export type ProblemWhereUniqueInput = Prisma.AtLeast<{
   inputFormat?: Prisma.StringFilter<"Problem"> | string
   outputFormat?: Prisma.StringFilter<"Problem"> | string
   constraints?: Prisma.StringFilter<"Problem"> | string
+  hint?: Prisma.StringFilter<"Problem"> | string
   sampleExamples?: Prisma.JsonFilter<"Problem">
   startingBid?: Prisma.IntFilter<"Problem"> | number
   maxBid?: Prisma.IntNullableFilter<"Problem"> | number | null
@@ -441,6 +451,7 @@ export type ProblemOrderByWithAggregationInput = {
   inputFormat?: Prisma.SortOrder
   outputFormat?: Prisma.SortOrder
   constraints?: Prisma.SortOrder
+  hint?: Prisma.SortOrder
   sampleExamples?: Prisma.SortOrder
   startingBid?: Prisma.SortOrder
   maxBid?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -472,6 +483,7 @@ export type ProblemScalarWhereWithAggregatesInput = {
   inputFormat?: Prisma.StringWithAggregatesFilter<"Problem"> | string
   outputFormat?: Prisma.StringWithAggregatesFilter<"Problem"> | string
   constraints?: Prisma.StringWithAggregatesFilter<"Problem"> | string
+  hint?: Prisma.StringWithAggregatesFilter<"Problem"> | string
   sampleExamples?: Prisma.JsonWithAggregatesFilter<"Problem">
   startingBid?: Prisma.IntWithAggregatesFilter<"Problem"> | number
   maxBid?: Prisma.IntNullableWithAggregatesFilter<"Problem"> | number | null
@@ -494,6 +506,7 @@ export type ProblemCreateInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -525,6 +538,7 @@ export type ProblemUncheckedCreateInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -554,6 +568,7 @@ export type ProblemUpdateInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -585,6 +600,7 @@ export type ProblemUncheckedUpdateInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -615,6 +631,7 @@ export type ProblemCreateManyInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -637,6 +654,7 @@ export type ProblemUpdateManyMutationInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -659,6 +677,7 @@ export type ProblemUncheckedUpdateManyInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -703,6 +722,7 @@ export type ProblemCountOrderByAggregateInput = {
   inputFormat?: Prisma.SortOrder
   outputFormat?: Prisma.SortOrder
   constraints?: Prisma.SortOrder
+  hint?: Prisma.SortOrder
   sampleExamples?: Prisma.SortOrder
   startingBid?: Prisma.SortOrder
   maxBid?: Prisma.SortOrder
@@ -735,6 +755,7 @@ export type ProblemMaxOrderByAggregateInput = {
   inputFormat?: Prisma.SortOrder
   outputFormat?: Prisma.SortOrder
   constraints?: Prisma.SortOrder
+  hint?: Prisma.SortOrder
   startingBid?: Prisma.SortOrder
   maxBid?: Prisma.SortOrder
   timeLimitSeconds?: Prisma.SortOrder
@@ -757,6 +778,7 @@ export type ProblemMinOrderByAggregateInput = {
   inputFormat?: Prisma.SortOrder
   outputFormat?: Prisma.SortOrder
   constraints?: Prisma.SortOrder
+  hint?: Prisma.SortOrder
   startingBid?: Prisma.SortOrder
   maxBid?: Prisma.SortOrder
   timeLimitSeconds?: Prisma.SortOrder
@@ -970,6 +992,7 @@ export type ProblemCreateWithoutDisplayedByEventInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1000,6 +1023,7 @@ export type ProblemUncheckedCreateWithoutDisplayedByEventInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1033,6 +1057,7 @@ export type ProblemCreateWithoutEventInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1062,6 +1087,7 @@ export type ProblemUncheckedCreateWithoutEventInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1112,6 +1138,7 @@ export type ProblemUpdateWithoutDisplayedByEventInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1142,6 +1169,7 @@ export type ProblemUncheckedUpdateWithoutDisplayedByEventInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1190,6 +1218,7 @@ export type ProblemScalarWhereInput = {
   inputFormat?: Prisma.StringFilter<"Problem"> | string
   outputFormat?: Prisma.StringFilter<"Problem"> | string
   constraints?: Prisma.StringFilter<"Problem"> | string
+  hint?: Prisma.StringFilter<"Problem"> | string
   sampleExamples?: Prisma.JsonFilter<"Problem">
   startingBid?: Prisma.IntFilter<"Problem"> | number
   maxBid?: Prisma.IntNullableFilter<"Problem"> | number | null
@@ -1212,6 +1241,7 @@ export type ProblemCreateWithoutSuccessorInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1242,6 +1272,7 @@ export type ProblemUncheckedCreateWithoutSuccessorInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1275,6 +1306,7 @@ export type ProblemCreateWithoutSupersedesInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1305,6 +1337,7 @@ export type ProblemUncheckedCreateWithoutSupersedesInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1349,6 +1382,7 @@ export type ProblemUpdateWithoutSuccessorInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1379,6 +1413,7 @@ export type ProblemUncheckedUpdateWithoutSuccessorInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1418,6 +1453,7 @@ export type ProblemUpdateWithoutSupersedesInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1448,6 +1484,7 @@ export type ProblemUncheckedUpdateWithoutSupersedesInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1476,6 +1513,7 @@ export type ProblemCreateWithoutTestCasesInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1506,6 +1544,7 @@ export type ProblemUncheckedCreateWithoutTestCasesInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1550,6 +1589,7 @@ export type ProblemUpdateWithoutTestCasesInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1580,6 +1620,7 @@ export type ProblemUncheckedUpdateWithoutTestCasesInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1608,6 +1649,7 @@ export type ProblemCreateWithoutAuctionItemsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1638,6 +1680,7 @@ export type ProblemUncheckedCreateWithoutAuctionItemsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1682,6 +1725,7 @@ export type ProblemUpdateWithoutAuctionItemsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1712,6 +1756,7 @@ export type ProblemUncheckedUpdateWithoutAuctionItemsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1740,6 +1785,7 @@ export type ProblemCreateWithoutAssignmentsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1770,6 +1816,7 @@ export type ProblemUncheckedCreateWithoutAssignmentsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1814,6 +1861,7 @@ export type ProblemUpdateWithoutAssignmentsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1844,6 +1892,7 @@ export type ProblemUncheckedUpdateWithoutAssignmentsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1872,6 +1921,7 @@ export type ProblemCreateWithoutCodingSessionsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1902,6 +1952,7 @@ export type ProblemUncheckedCreateWithoutCodingSessionsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -1946,6 +1997,7 @@ export type ProblemUpdateWithoutCodingSessionsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -1976,6 +2028,7 @@ export type ProblemUncheckedUpdateWithoutCodingSessionsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2004,6 +2057,7 @@ export type ProblemCreateWithoutSubmissionsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -2034,6 +2088,7 @@ export type ProblemUncheckedCreateWithoutSubmissionsInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -2078,6 +2133,7 @@ export type ProblemUpdateWithoutSubmissionsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2108,6 +2164,7 @@ export type ProblemUncheckedUpdateWithoutSubmissionsInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2136,6 +2193,7 @@ export type ProblemCreateManyEventInput = {
   inputFormat: string
   outputFormat: string
   constraints: string
+  hint?: string
   sampleExamples: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: number
   maxBid?: number | null
@@ -2158,6 +2216,7 @@ export type ProblemUpdateWithoutEventInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2187,6 +2246,7 @@ export type ProblemUncheckedUpdateWithoutEventInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2216,6 +2276,7 @@ export type ProblemUncheckedUpdateManyWithoutEventInput = {
   inputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   outputFormat?: Prisma.StringFieldUpdateOperationsInput | string
   constraints?: Prisma.StringFieldUpdateOperationsInput | string
+  hint?: Prisma.StringFieldUpdateOperationsInput | string
   sampleExamples?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   startingBid?: Prisma.IntFieldUpdateOperationsInput | number
   maxBid?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
@@ -2306,6 +2367,7 @@ export type ProblemSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   inputFormat?: boolean
   outputFormat?: boolean
   constraints?: boolean
+  hint?: boolean
   sampleExamples?: boolean
   startingBid?: boolean
   maxBid?: boolean
@@ -2339,6 +2401,7 @@ export type ProblemSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   inputFormat?: boolean
   outputFormat?: boolean
   constraints?: boolean
+  hint?: boolean
   sampleExamples?: boolean
   startingBid?: boolean
   maxBid?: boolean
@@ -2364,6 +2427,7 @@ export type ProblemSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   inputFormat?: boolean
   outputFormat?: boolean
   constraints?: boolean
+  hint?: boolean
   sampleExamples?: boolean
   startingBid?: boolean
   maxBid?: boolean
@@ -2389,6 +2453,7 @@ export type ProblemSelectScalar = {
   inputFormat?: boolean
   outputFormat?: boolean
   constraints?: boolean
+  hint?: boolean
   sampleExamples?: boolean
   startingBid?: boolean
   maxBid?: boolean
@@ -2402,7 +2467,7 @@ export type ProblemSelectScalar = {
   updatedAt?: boolean
 }
 
-export type ProblemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "problemCode" | "title" | "difficulty" | "statement" | "inputFormat" | "outputFormat" | "constraints" | "sampleExamples" | "startingBid" | "maxBid" | "timeLimitSeconds" | "maxScore" | "maxTimingPoints" | "published" | "version" | "supersedesId" | "createdAt" | "updatedAt", ExtArgs["result"]["problem"]>
+export type ProblemOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "problemCode" | "title" | "difficulty" | "statement" | "inputFormat" | "outputFormat" | "constraints" | "hint" | "sampleExamples" | "startingBid" | "maxBid" | "timeLimitSeconds" | "maxScore" | "maxTimingPoints" | "published" | "version" | "supersedesId" | "createdAt" | "updatedAt", ExtArgs["result"]["problem"]>
 export type ProblemInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   supersedes?: boolean | Prisma.Problem$supersedesArgs<ExtArgs>
@@ -2447,6 +2512,7 @@ export type $ProblemPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     inputFormat: string
     outputFormat: string
     constraints: string
+    hint: string
     sampleExamples: runtime.JsonValue
     startingBid: number
     maxBid: number | null
@@ -2899,6 +2965,7 @@ export interface ProblemFieldRefs {
   readonly inputFormat: Prisma.FieldRef<"Problem", 'String'>
   readonly outputFormat: Prisma.FieldRef<"Problem", 'String'>
   readonly constraints: Prisma.FieldRef<"Problem", 'String'>
+  readonly hint: Prisma.FieldRef<"Problem", 'String'>
   readonly sampleExamples: Prisma.FieldRef<"Problem", 'Json'>
   readonly startingBid: Prisma.FieldRef<"Problem", 'Int'>
   readonly maxBid: Prisma.FieldRef<"Problem", 'Int'>

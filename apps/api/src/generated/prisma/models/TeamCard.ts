@@ -38,6 +38,7 @@ export type TeamCardMinAggregateOutputType = {
   id: string | null
   teamId: string | null
   cardId: string | null
+  unassignedAt: Date | null
   activatedAt: Date | null
   usesRemaining: number | null
 }
@@ -46,6 +47,7 @@ export type TeamCardMaxAggregateOutputType = {
   id: string | null
   teamId: string | null
   cardId: string | null
+  unassignedAt: Date | null
   activatedAt: Date | null
   usesRemaining: number | null
 }
@@ -54,6 +56,7 @@ export type TeamCardCountAggregateOutputType = {
   id: number
   teamId: number
   cardId: number
+  unassignedAt: number
   activatedAt: number
   usesRemaining: number
   _all: number
@@ -72,6 +75,7 @@ export type TeamCardMinAggregateInputType = {
   id?: true
   teamId?: true
   cardId?: true
+  unassignedAt?: true
   activatedAt?: true
   usesRemaining?: true
 }
@@ -80,6 +84,7 @@ export type TeamCardMaxAggregateInputType = {
   id?: true
   teamId?: true
   cardId?: true
+  unassignedAt?: true
   activatedAt?: true
   usesRemaining?: true
 }
@@ -88,6 +93,7 @@ export type TeamCardCountAggregateInputType = {
   id?: true
   teamId?: true
   cardId?: true
+  unassignedAt?: true
   activatedAt?: true
   usesRemaining?: true
   _all?: true
@@ -183,6 +189,7 @@ export type TeamCardGroupByOutputType = {
   id: string
   teamId: string
   cardId: string
+  unassignedAt: Date | null
   activatedAt: Date | null
   usesRemaining: number | null
   _count: TeamCardCountAggregateOutputType | null
@@ -214,6 +221,7 @@ export type TeamCardWhereInput = {
   id?: Prisma.StringFilter<"TeamCard"> | string
   teamId?: Prisma.StringFilter<"TeamCard"> | string
   cardId?: Prisma.StringFilter<"TeamCard"> | string
+  unassignedAt?: Prisma.DateTimeNullableFilter<"TeamCard"> | Date | string | null
   activatedAt?: Prisma.DateTimeNullableFilter<"TeamCard"> | Date | string | null
   usesRemaining?: Prisma.IntNullableFilter<"TeamCard"> | number | null
   team?: Prisma.XOR<Prisma.TeamScalarRelationFilter, Prisma.TeamWhereInput>
@@ -225,6 +233,7 @@ export type TeamCardOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   cardId?: Prisma.SortOrder
+  unassignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   usesRemaining?: Prisma.SortOrderInput | Prisma.SortOrder
   team?: Prisma.TeamOrderByWithRelationInput
@@ -240,6 +249,7 @@ export type TeamCardWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.TeamCardWhereInput | Prisma.TeamCardWhereInput[]
   teamId?: Prisma.StringFilter<"TeamCard"> | string
   cardId?: Prisma.StringFilter<"TeamCard"> | string
+  unassignedAt?: Prisma.DateTimeNullableFilter<"TeamCard"> | Date | string | null
   activatedAt?: Prisma.DateTimeNullableFilter<"TeamCard"> | Date | string | null
   usesRemaining?: Prisma.IntNullableFilter<"TeamCard"> | number | null
   team?: Prisma.XOR<Prisma.TeamScalarRelationFilter, Prisma.TeamWhereInput>
@@ -251,6 +261,7 @@ export type TeamCardOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   cardId?: Prisma.SortOrder
+  unassignedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   activatedAt?: Prisma.SortOrderInput | Prisma.SortOrder
   usesRemaining?: Prisma.SortOrderInput | Prisma.SortOrder
   _count?: Prisma.TeamCardCountOrderByAggregateInput
@@ -267,12 +278,14 @@ export type TeamCardScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"TeamCard"> | string
   teamId?: Prisma.StringWithAggregatesFilter<"TeamCard"> | string
   cardId?: Prisma.StringWithAggregatesFilter<"TeamCard"> | string
+  unassignedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"TeamCard"> | Date | string | null
   activatedAt?: Prisma.DateTimeNullableWithAggregatesFilter<"TeamCard"> | Date | string | null
   usesRemaining?: Prisma.IntNullableWithAggregatesFilter<"TeamCard"> | number | null
 }
 
 export type TeamCardCreateInput = {
   id?: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
   team: Prisma.TeamCreateNestedOneWithoutCardsInput
@@ -284,6 +297,7 @@ export type TeamCardUncheckedCreateInput = {
   id?: string
   teamId: string
   cardId: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
   activations?: Prisma.PowerCardActivationUncheckedCreateNestedManyWithoutTeamCardInput
@@ -291,6 +305,7 @@ export type TeamCardUncheckedCreateInput = {
 
 export type TeamCardUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   team?: Prisma.TeamUpdateOneRequiredWithoutCardsNestedInput
@@ -302,6 +317,7 @@ export type TeamCardUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
   cardId?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activations?: Prisma.PowerCardActivationUncheckedUpdateManyWithoutTeamCardNestedInput
@@ -311,12 +327,14 @@ export type TeamCardCreateManyInput = {
   id?: string
   teamId: string
   cardId: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
 }
 
 export type TeamCardUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -325,6 +343,7 @@ export type TeamCardUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
   cardId?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -348,6 +367,7 @@ export type TeamCardCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   cardId?: Prisma.SortOrder
+  unassignedAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
   usesRemaining?: Prisma.SortOrder
 }
@@ -360,6 +380,7 @@ export type TeamCardMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   cardId?: Prisma.SortOrder
+  unassignedAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
   usesRemaining?: Prisma.SortOrder
 }
@@ -368,6 +389,7 @@ export type TeamCardMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   teamId?: Prisma.SortOrder
   cardId?: Prisma.SortOrder
+  unassignedAt?: Prisma.SortOrder
   activatedAt?: Prisma.SortOrder
   usesRemaining?: Prisma.SortOrder
 }
@@ -481,6 +503,7 @@ export type TeamCardUpdateOneRequiredWithoutActivationsNestedInput = {
 
 export type TeamCardCreateWithoutTeamInput = {
   id?: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
   card: Prisma.PowerCardCreateNestedOneWithoutAssignmentsInput
@@ -490,6 +513,7 @@ export type TeamCardCreateWithoutTeamInput = {
 export type TeamCardUncheckedCreateWithoutTeamInput = {
   id?: string
   cardId: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
   activations?: Prisma.PowerCardActivationUncheckedCreateNestedManyWithoutTeamCardInput
@@ -528,12 +552,14 @@ export type TeamCardScalarWhereInput = {
   id?: Prisma.StringFilter<"TeamCard"> | string
   teamId?: Prisma.StringFilter<"TeamCard"> | string
   cardId?: Prisma.StringFilter<"TeamCard"> | string
+  unassignedAt?: Prisma.DateTimeNullableFilter<"TeamCard"> | Date | string | null
   activatedAt?: Prisma.DateTimeNullableFilter<"TeamCard"> | Date | string | null
   usesRemaining?: Prisma.IntNullableFilter<"TeamCard"> | number | null
 }
 
 export type TeamCardCreateWithoutCardInput = {
   id?: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
   team: Prisma.TeamCreateNestedOneWithoutCardsInput
@@ -543,6 +569,7 @@ export type TeamCardCreateWithoutCardInput = {
 export type TeamCardUncheckedCreateWithoutCardInput = {
   id?: string
   teamId: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
   activations?: Prisma.PowerCardActivationUncheckedCreateNestedManyWithoutTeamCardInput
@@ -576,6 +603,7 @@ export type TeamCardUpdateManyWithWhereWithoutCardInput = {
 
 export type TeamCardCreateWithoutActivationsInput = {
   id?: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
   team: Prisma.TeamCreateNestedOneWithoutCardsInput
@@ -586,6 +614,7 @@ export type TeamCardUncheckedCreateWithoutActivationsInput = {
   id?: string
   teamId: string
   cardId: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
 }
@@ -608,6 +637,7 @@ export type TeamCardUpdateToOneWithWhereWithoutActivationsInput = {
 
 export type TeamCardUpdateWithoutActivationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   team?: Prisma.TeamUpdateOneRequiredWithoutCardsNestedInput
@@ -618,6 +648,7 @@ export type TeamCardUncheckedUpdateWithoutActivationsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
   cardId?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -625,12 +656,14 @@ export type TeamCardUncheckedUpdateWithoutActivationsInput = {
 export type TeamCardCreateManyTeamInput = {
   id?: string
   cardId: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
 }
 
 export type TeamCardUpdateWithoutTeamInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   card?: Prisma.PowerCardUpdateOneRequiredWithoutAssignmentsNestedInput
@@ -640,6 +673,7 @@ export type TeamCardUpdateWithoutTeamInput = {
 export type TeamCardUncheckedUpdateWithoutTeamInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cardId?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activations?: Prisma.PowerCardActivationUncheckedUpdateManyWithoutTeamCardNestedInput
@@ -648,6 +682,7 @@ export type TeamCardUncheckedUpdateWithoutTeamInput = {
 export type TeamCardUncheckedUpdateManyWithoutTeamInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   cardId?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -655,12 +690,14 @@ export type TeamCardUncheckedUpdateManyWithoutTeamInput = {
 export type TeamCardCreateManyCardInput = {
   id?: string
   teamId: string
+  unassignedAt?: Date | string | null
   activatedAt?: Date | string | null
   usesRemaining?: number | null
 }
 
 export type TeamCardUpdateWithoutCardInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   team?: Prisma.TeamUpdateOneRequiredWithoutCardsNestedInput
@@ -670,6 +707,7 @@ export type TeamCardUpdateWithoutCardInput = {
 export type TeamCardUncheckedUpdateWithoutCardInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
   activations?: Prisma.PowerCardActivationUncheckedUpdateManyWithoutTeamCardNestedInput
@@ -678,6 +716,7 @@ export type TeamCardUncheckedUpdateWithoutCardInput = {
 export type TeamCardUncheckedUpdateManyWithoutCardInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   teamId?: Prisma.StringFieldUpdateOperationsInput | string
+  unassignedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   activatedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   usesRemaining?: Prisma.NullableIntFieldUpdateOperationsInput | number | null
 }
@@ -717,6 +756,7 @@ export type TeamCardSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs
   id?: boolean
   teamId?: boolean
   cardId?: boolean
+  unassignedAt?: boolean
   activatedAt?: boolean
   usesRemaining?: boolean
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
@@ -729,6 +769,7 @@ export type TeamCardSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   teamId?: boolean
   cardId?: boolean
+  unassignedAt?: boolean
   activatedAt?: boolean
   usesRemaining?: boolean
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
@@ -739,6 +780,7 @@ export type TeamCardSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exte
   id?: boolean
   teamId?: boolean
   cardId?: boolean
+  unassignedAt?: boolean
   activatedAt?: boolean
   usesRemaining?: boolean
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
@@ -749,11 +791,12 @@ export type TeamCardSelectScalar = {
   id?: boolean
   teamId?: boolean
   cardId?: boolean
+  unassignedAt?: boolean
   activatedAt?: boolean
   usesRemaining?: boolean
 }
 
-export type TeamCardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teamId" | "cardId" | "activatedAt" | "usesRemaining", ExtArgs["result"]["teamCard"]>
+export type TeamCardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "teamId" | "cardId" | "unassignedAt" | "activatedAt" | "usesRemaining", ExtArgs["result"]["teamCard"]>
 export type TeamCardInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   team?: boolean | Prisma.TeamDefaultArgs<ExtArgs>
   card?: boolean | Prisma.PowerCardDefaultArgs<ExtArgs>
@@ -780,6 +823,7 @@ export type $TeamCardPayload<ExtArgs extends runtime.Types.Extensions.InternalAr
     id: string
     teamId: string
     cardId: string
+    unassignedAt: Date | null
     activatedAt: Date | null
     usesRemaining: number | null
   }, ExtArgs["result"]["teamCard"]>
@@ -1211,6 +1255,7 @@ export interface TeamCardFieldRefs {
   readonly id: Prisma.FieldRef<"TeamCard", 'String'>
   readonly teamId: Prisma.FieldRef<"TeamCard", 'String'>
   readonly cardId: Prisma.FieldRef<"TeamCard", 'String'>
+  readonly unassignedAt: Prisma.FieldRef<"TeamCard", 'DateTime'>
   readonly activatedAt: Prisma.FieldRef<"TeamCard", 'DateTime'>
   readonly usesRemaining: Prisma.FieldRef<"TeamCard", 'Int'>
 }

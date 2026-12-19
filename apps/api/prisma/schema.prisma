@@ -27,6 +27,8 @@ enum PowerCardEffect {
   TIME_EXTENSION
   CREDIT_GRANT
   SCORE_BONUS
+  HINT
+  TEST_CASE_REVEAL
 }
 enum AuctionStatus {
   DRAFT
@@ -161,6 +163,7 @@ model PowerCard {
   id               String @id @default(cuid())
   eventId          String
   event            Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  cardCode         String @db.VarChar(32)
   name             String @db.VarChar(100)
   description      String @db.Text
   imageData        String? @db.Text
@@ -180,6 +183,8 @@ model PowerCard {
   displayedByEvent Event? @relation("EventDisplayedPowerCard")
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
+  @@unique([eventId, cardCode, version])
+  @@index([eventId, cardCode])
   @@index([eventId, published])
 }
 
@@ -194,6 +199,7 @@ model Problem {
   inputFormat       String @db.Text
   outputFormat      String @db.Text
   constraints       String @db.Text
+  hint              String @default("") @db.Text
   sampleExamples    Json
   startingBid       Int @default(0)
   maxBid            Int?
@@ -281,6 +287,7 @@ model TeamCard {
   team       Team @relation(fields: [teamId], references: [id], onDelete: Cascade)
   cardId     String
   card       PowerCard @relation(fields: [cardId], references: [id], onDelete: Restrict)
+  unassignedAt DateTime?
   activatedAt DateTime?
   usesRemaining Int?
   activations   PowerCardActivation[]
@@ -299,6 +306,7 @@ model PowerCardActivation {
   effectValue     Int
   createdAt       DateTime @default(now())
   @@index([teamCardId, createdAt])
+  @@index([teamCardId, problemId])
 }
 
 model TeamProblem {

@@ -40,7 +40,9 @@ export const PowerCardEffect = {
   NONE: 'NONE',
   TIME_EXTENSION: 'TIME_EXTENSION',
   CREDIT_GRANT: 'CREDIT_GRANT',
-  SCORE_BONUS: 'SCORE_BONUS'
+  SCORE_BONUS: 'SCORE_BONUS',
+  HINT: 'HINT',
+  TEST_CASE_REVEAL: 'TEST_CASE_REVEAL'
 } as const
 
 export type PowerCardEffect = (typeof PowerCardEffect)[keyof typeof PowerCardEffect]

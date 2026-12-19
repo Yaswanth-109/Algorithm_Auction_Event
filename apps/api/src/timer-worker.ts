@@ -8,12 +8,13 @@ export function startTimerWorker(prisma: PrismaClient, io: Server) {
     if (busy || closed) return;
     busy = true;
     try {
+      const now = new Date();
       const event = await prisma.event.findFirst({ orderBy: { createdAt: "asc" }, select: { status: true } });
       if (event?.status === "PAUSED") return;
-      const expired = await prisma.codingSession.findMany({ where: { endedAt: null, deadlineAt: { lte: new Date() } }, orderBy: { deadlineAt: "asc" }, take: 100, select: { id: true, teamId: true, problemId: true } });
+      const expired = await prisma.codingSession.findMany({ where: { endedAt: null, deadlineAt: { lte: now } }, orderBy: { deadlineAt: "asc" }, take: 100, select: { id: true, teamId: true, problemId: true } });
       for (const session of expired) {
         const changed = await prisma.$transaction(async (tx) => {
-          const result = await tx.codingSession.updateMany({ where: { id: session.id, endedAt: null }, data: { endedAt: new Date() } });
+          const result = await tx.codingSession.updateMany({ where: { id: session.id, endedAt: null, deadlineAt: { lte: now } }, data: { endedAt: now } });
           if (!result.count) return false;
           await tx.teamProblem.updateMany({ where: { teamId: session.teamId, problemId: session.problemId, status: "IN_PROGRESS" }, data: { status: "TIME_EXPIRED" } });
           await tx.auditLog.create({ data: { action: "coding_session.time_expired", targetType: "CodingSession", targetId: session.id, details: { teamId: session.teamId, problemId: session.problemId } } });

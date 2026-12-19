@@ -12,6 +12,7 @@ const allowedDevOrigins = [...new Set([process.env.WEB_ORIGIN, ...(process.env.W
 
 const config: NextConfig = {
   reactStrictMode: true,
+  experimental: { agentUpgrade: "security" },
   outputFileTracingRoot: path.resolve(configDirectory, "../.."),
   allowedDevOrigins,
 };

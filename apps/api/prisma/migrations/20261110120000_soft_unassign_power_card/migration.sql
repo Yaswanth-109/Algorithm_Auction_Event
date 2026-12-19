@@ -1,0 +1,1 @@
+ALTER TABLE "TeamCard" ADD COLUMN "unassignedAt" TIMESTAMP(3);

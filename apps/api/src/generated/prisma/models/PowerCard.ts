@@ -43,6 +43,7 @@ export type PowerCardSumAggregateOutputType = {
 export type PowerCardMinAggregateOutputType = {
   id: string | null
   eventId: string | null
+  cardCode: string | null
   name: string | null
   description: string | null
   imageData: string | null
@@ -61,6 +62,7 @@ export type PowerCardMinAggregateOutputType = {
 export type PowerCardMaxAggregateOutputType = {
   id: string | null
   eventId: string | null
+  cardCode: string | null
   name: string | null
   description: string | null
   imageData: string | null
@@ -79,6 +81,7 @@ export type PowerCardMaxAggregateOutputType = {
 export type PowerCardCountAggregateOutputType = {
   id: number
   eventId: number
+  cardCode: number
   name: number
   description: number
   imageData: number
@@ -114,6 +117,7 @@ export type PowerCardSumAggregateInputType = {
 export type PowerCardMinAggregateInputType = {
   id?: true
   eventId?: true
+  cardCode?: true
   name?: true
   description?: true
   imageData?: true
@@ -132,6 +136,7 @@ export type PowerCardMinAggregateInputType = {
 export type PowerCardMaxAggregateInputType = {
   id?: true
   eventId?: true
+  cardCode?: true
   name?: true
   description?: true
   imageData?: true
@@ -150,6 +155,7 @@ export type PowerCardMaxAggregateInputType = {
 export type PowerCardCountAggregateInputType = {
   id?: true
   eventId?: true
+  cardCode?: true
   name?: true
   description?: true
   imageData?: true
@@ -256,6 +262,7 @@ export type PowerCardGroupByArgs<ExtArgs extends runtime.Types.Extensions.Intern
 export type PowerCardGroupByOutputType = {
   id: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData: string | null
@@ -298,6 +305,7 @@ export type PowerCardWhereInput = {
   NOT?: Prisma.PowerCardWhereInput | Prisma.PowerCardWhereInput[]
   id?: Prisma.StringFilter<"PowerCard"> | string
   eventId?: Prisma.StringFilter<"PowerCard"> | string
+  cardCode?: Prisma.StringFilter<"PowerCard"> | string
   name?: Prisma.StringFilter<"PowerCard"> | string
   description?: Prisma.StringFilter<"PowerCard"> | string
   imageData?: Prisma.StringNullableFilter<"PowerCard"> | string | null
@@ -323,6 +331,7 @@ export type PowerCardWhereInput = {
 export type PowerCardOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  cardCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   imageData?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -348,10 +357,12 @@ export type PowerCardOrderByWithRelationInput = {
 export type PowerCardWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   supersedesId?: string
+  eventId_cardCode_version?: Prisma.PowerCardEventIdCardCodeVersionCompoundUniqueInput
   AND?: Prisma.PowerCardWhereInput | Prisma.PowerCardWhereInput[]
   OR?: Prisma.PowerCardWhereInput[]
   NOT?: Prisma.PowerCardWhereInput | Prisma.PowerCardWhereInput[]
   eventId?: Prisma.StringFilter<"PowerCard"> | string
+  cardCode?: Prisma.StringFilter<"PowerCard"> | string
   name?: Prisma.StringFilter<"PowerCard"> | string
   description?: Prisma.StringFilter<"PowerCard"> | string
   imageData?: Prisma.StringNullableFilter<"PowerCard"> | string | null
@@ -371,11 +382,12 @@ export type PowerCardWhereUniqueInput = Prisma.AtLeast<{
   auctionItems?: Prisma.AuctionItemListRelationFilter
   assignments?: Prisma.TeamCardListRelationFilter
   displayedByEvent?: Prisma.XOR<Prisma.EventNullableScalarRelationFilter, Prisma.EventWhereInput> | null
-}, "id" | "supersedesId">
+}, "id" | "supersedesId" | "eventId_cardCode_version">
 
 export type PowerCardOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  cardCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   imageData?: Prisma.SortOrderInput | Prisma.SortOrder
@@ -403,6 +415,7 @@ export type PowerCardScalarWhereWithAggregatesInput = {
   NOT?: Prisma.PowerCardScalarWhereWithAggregatesInput | Prisma.PowerCardScalarWhereWithAggregatesInput[]
   id?: Prisma.StringWithAggregatesFilter<"PowerCard"> | string
   eventId?: Prisma.StringWithAggregatesFilter<"PowerCard"> | string
+  cardCode?: Prisma.StringWithAggregatesFilter<"PowerCard"> | string
   name?: Prisma.StringWithAggregatesFilter<"PowerCard"> | string
   description?: Prisma.StringWithAggregatesFilter<"PowerCard"> | string
   imageData?: Prisma.StringNullableWithAggregatesFilter<"PowerCard"> | string | null
@@ -421,6 +434,7 @@ export type PowerCardScalarWhereWithAggregatesInput = {
 
 export type PowerCardCreateInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -445,6 +459,7 @@ export type PowerCardCreateInput = {
 export type PowerCardUncheckedCreateInput = {
   id?: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -467,6 +482,7 @@ export type PowerCardUncheckedCreateInput = {
 
 export type PowerCardUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -491,6 +507,7 @@ export type PowerCardUpdateInput = {
 export type PowerCardUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -514,6 +531,7 @@ export type PowerCardUncheckedUpdateInput = {
 export type PowerCardCreateManyInput = {
   id?: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -532,6 +550,7 @@ export type PowerCardCreateManyInput = {
 
 export type PowerCardUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -550,6 +569,7 @@ export type PowerCardUpdateManyMutationInput = {
 export type PowerCardUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -581,9 +601,16 @@ export type PowerCardOrderByRelationAggregateInput = {
   _count?: Prisma.SortOrder
 }
 
+export type PowerCardEventIdCardCodeVersionCompoundUniqueInput = {
+  eventId: string
+  cardCode: string
+  version: number
+}
+
 export type PowerCardCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  cardCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   imageData?: Prisma.SortOrder
@@ -610,6 +637,7 @@ export type PowerCardAvgOrderByAggregateInput = {
 export type PowerCardMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  cardCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   imageData?: Prisma.SortOrder
@@ -628,6 +656,7 @@ export type PowerCardMaxOrderByAggregateInput = {
 export type PowerCardMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   eventId?: Prisma.SortOrder
+  cardCode?: Prisma.SortOrder
   name?: Prisma.SortOrder
   description?: Prisma.SortOrder
   imageData?: Prisma.SortOrder
@@ -797,6 +826,7 @@ export type PowerCardUpdateOneRequiredWithoutAssignmentsNestedInput = {
 
 export type PowerCardCreateWithoutDisplayedByEventInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -820,6 +850,7 @@ export type PowerCardCreateWithoutDisplayedByEventInput = {
 export type PowerCardUncheckedCreateWithoutDisplayedByEventInput = {
   id?: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -846,6 +877,7 @@ export type PowerCardCreateOrConnectWithoutDisplayedByEventInput = {
 
 export type PowerCardCreateWithoutEventInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -868,6 +900,7 @@ export type PowerCardCreateWithoutEventInput = {
 
 export type PowerCardUncheckedCreateWithoutEventInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -911,6 +944,7 @@ export type PowerCardUpdateToOneWithWhereWithoutDisplayedByEventInput = {
 
 export type PowerCardUpdateWithoutDisplayedByEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -934,6 +968,7 @@ export type PowerCardUpdateWithoutDisplayedByEventInput = {
 export type PowerCardUncheckedUpdateWithoutDisplayedByEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -975,6 +1010,7 @@ export type PowerCardScalarWhereInput = {
   NOT?: Prisma.PowerCardScalarWhereInput | Prisma.PowerCardScalarWhereInput[]
   id?: Prisma.StringFilter<"PowerCard"> | string
   eventId?: Prisma.StringFilter<"PowerCard"> | string
+  cardCode?: Prisma.StringFilter<"PowerCard"> | string
   name?: Prisma.StringFilter<"PowerCard"> | string
   description?: Prisma.StringFilter<"PowerCard"> | string
   imageData?: Prisma.StringNullableFilter<"PowerCard"> | string | null
@@ -993,6 +1029,7 @@ export type PowerCardScalarWhereInput = {
 
 export type PowerCardCreateWithoutSuccessorInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1016,6 +1053,7 @@ export type PowerCardCreateWithoutSuccessorInput = {
 export type PowerCardUncheckedCreateWithoutSuccessorInput = {
   id?: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1042,6 +1080,7 @@ export type PowerCardCreateOrConnectWithoutSuccessorInput = {
 
 export type PowerCardCreateWithoutSupersedesInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1065,6 +1104,7 @@ export type PowerCardCreateWithoutSupersedesInput = {
 export type PowerCardUncheckedCreateWithoutSupersedesInput = {
   id?: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1102,6 +1142,7 @@ export type PowerCardUpdateToOneWithWhereWithoutSuccessorInput = {
 
 export type PowerCardUpdateWithoutSuccessorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1125,6 +1166,7 @@ export type PowerCardUpdateWithoutSuccessorInput = {
 export type PowerCardUncheckedUpdateWithoutSuccessorInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1157,6 +1199,7 @@ export type PowerCardUpdateToOneWithWhereWithoutSupersedesInput = {
 
 export type PowerCardUpdateWithoutSupersedesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1180,6 +1223,7 @@ export type PowerCardUpdateWithoutSupersedesInput = {
 export type PowerCardUncheckedUpdateWithoutSupersedesInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1201,6 +1245,7 @@ export type PowerCardUncheckedUpdateWithoutSupersedesInput = {
 
 export type PowerCardCreateWithoutAuctionItemsInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1224,6 +1269,7 @@ export type PowerCardCreateWithoutAuctionItemsInput = {
 export type PowerCardUncheckedCreateWithoutAuctionItemsInput = {
   id?: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1261,6 +1307,7 @@ export type PowerCardUpdateToOneWithWhereWithoutAuctionItemsInput = {
 
 export type PowerCardUpdateWithoutAuctionItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1284,6 +1331,7 @@ export type PowerCardUpdateWithoutAuctionItemsInput = {
 export type PowerCardUncheckedUpdateWithoutAuctionItemsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1305,6 +1353,7 @@ export type PowerCardUncheckedUpdateWithoutAuctionItemsInput = {
 
 export type PowerCardCreateWithoutAssignmentsInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1328,6 +1377,7 @@ export type PowerCardCreateWithoutAssignmentsInput = {
 export type PowerCardUncheckedCreateWithoutAssignmentsInput = {
   id?: string
   eventId: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1365,6 +1415,7 @@ export type PowerCardUpdateToOneWithWhereWithoutAssignmentsInput = {
 
 export type PowerCardUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1388,6 +1439,7 @@ export type PowerCardUpdateWithoutAssignmentsInput = {
 export type PowerCardUncheckedUpdateWithoutAssignmentsInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   eventId?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1409,6 +1461,7 @@ export type PowerCardUncheckedUpdateWithoutAssignmentsInput = {
 
 export type PowerCardCreateManyEventInput = {
   id?: string
+  cardCode: string
   name: string
   description: string
   imageData?: string | null
@@ -1427,6 +1480,7 @@ export type PowerCardCreateManyEventInput = {
 
 export type PowerCardUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1449,6 +1503,7 @@ export type PowerCardUpdateWithoutEventInput = {
 
 export type PowerCardUncheckedUpdateWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1471,6 +1526,7 @@ export type PowerCardUncheckedUpdateWithoutEventInput = {
 
 export type PowerCardUncheckedUpdateManyWithoutEventInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
+  cardCode?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   description?: Prisma.StringFieldUpdateOperationsInput | string
   imageData?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
@@ -1530,6 +1586,7 @@ export type PowerCardCountOutputTypeCountAssignmentsArgs<ExtArgs extends runtime
 export type PowerCardSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventId?: boolean
+  cardCode?: boolean
   name?: boolean
   description?: boolean
   imageData?: boolean
@@ -1556,6 +1613,7 @@ export type PowerCardSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
 export type PowerCardSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventId?: boolean
+  cardCode?: boolean
   name?: boolean
   description?: boolean
   imageData?: boolean
@@ -1577,6 +1635,7 @@ export type PowerCardSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type PowerCardSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
   eventId?: boolean
+  cardCode?: boolean
   name?: boolean
   description?: boolean
   imageData?: boolean
@@ -1598,6 +1657,7 @@ export type PowerCardSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
 export type PowerCardSelectScalar = {
   id?: boolean
   eventId?: boolean
+  cardCode?: boolean
   name?: boolean
   description?: boolean
   imageData?: boolean
@@ -1614,7 +1674,7 @@ export type PowerCardSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PowerCardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "name" | "description" | "imageData" | "benefits" | "conditions" | "usageLimit" | "effectType" | "effectValue" | "startingBid" | "published" | "version" | "supersedesId" | "createdAt" | "updatedAt", ExtArgs["result"]["powerCard"]>
+export type PowerCardOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "eventId" | "cardCode" | "name" | "description" | "imageData" | "benefits" | "conditions" | "usageLimit" | "effectType" | "effectValue" | "startingBid" | "published" | "version" | "supersedesId" | "createdAt" | "updatedAt", ExtArgs["result"]["powerCard"]>
 export type PowerCardInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   event?: boolean | Prisma.EventDefaultArgs<ExtArgs>
   supersedes?: boolean | Prisma.PowerCard$supersedesArgs<ExtArgs>
@@ -1646,6 +1706,7 @@ export type $PowerCardPayload<ExtArgs extends runtime.Types.Extensions.InternalA
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     eventId: string
+    cardCode: string
     name: string
     description: string
     imageData: string | null
@@ -2091,6 +2152,7 @@ export interface Prisma__PowerCardClient<T, Null = never, ExtArgs extends runtim
 export interface PowerCardFieldRefs {
   readonly id: Prisma.FieldRef<"PowerCard", 'String'>
   readonly eventId: Prisma.FieldRef<"PowerCard", 'String'>
+  readonly cardCode: Prisma.FieldRef<"PowerCard", 'String'>
   readonly name: Prisma.FieldRef<"PowerCard", 'String'>
   readonly description: Prisma.FieldRef<"PowerCard", 'String'>
   readonly imageData: Prisma.FieldRef<"PowerCard", 'String'>

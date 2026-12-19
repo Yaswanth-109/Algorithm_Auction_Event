@@ -108,7 +108,7 @@ export function createCodingCollaboration(io: Server, prisma: PrismaClient) {
         const state = await getDocument(session.id);
         await socket.join(room(session.id));
         joined.add(session.id);
-        socket.emit("coding:sync", { sessionId: session.id, update: Y.encodeStateAsUpdate(state.doc), language: session.language, revision: state.revision, deadlineAt: session.deadlineAt.toISOString(), serverNow: Date.now() });
+        socket.emit("coding:sync", { sessionId: session.id, update: Y.encodeStateAsUpdate(state.doc), stateVector: Y.encodeStateVector(state.doc), language: session.language, revision: state.revision, deadlineAt: session.deadlineAt.toISOString(), serverNow: Date.now() });
         ack?.({ ok: true });
         void announcePresence(session.id).catch((error) => console.error("coding_presence_failed", error));
       } catch (error) {

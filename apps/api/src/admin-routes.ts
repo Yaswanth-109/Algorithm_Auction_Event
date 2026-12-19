@@ -13,16 +13,18 @@ const TeamInput = z.object({
   members: z.array(MemberInput).length(2),
 }).strict();
 const CardInput = z.object({
+  cardCode: z.string().trim().min(1).max(32).regex(/^[A-Za-z0-9_-]+$/),
   name: z.string().trim().min(1).max(100), description: z.string().min(1).max(10000),
   imageData: z.string().max(2_800_000).regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+={0,2}$/).nullable().optional(),
   benefits: z.array(z.string().trim().min(1).max(500)).max(20), conditions: z.string().max(5000).nullable().optional(),
-  usageLimit: z.number().int().positive().nullable().optional(), effectType: z.enum(["NONE", "TIME_EXTENSION", "CREDIT_GRANT", "SCORE_BONUS"]).default("NONE"),
+  usageLimit: z.number().int().positive().nullable().optional(), effectType: z.enum(["NONE", "TIME_EXTENSION", "CREDIT_GRANT", "SCORE_BONUS", "HINT", "TEST_CASE_REVEAL"]).default("NONE"),
   effectValue: z.number().int().nonnegative().max(100000).default(0), startingBid: z.number().int().nonnegative(),
 }).strict();
 const CaseInput = z.object({ input: z.string().max(100000), expected: z.string().max(100000), weight: z.number().int().nonnegative(), isSample: z.boolean(), position: z.number().int().nonnegative() }).strict();
 const ProblemInput = z.object({
   problemCode: z.string().trim().min(1).max(32).regex(/^[A-Za-z0-9_-]+$/), title: z.string().trim().min(1).max(150),
   difficulty: z.enum(["EASY", "MEDIUM", "HARD", "EXPERT"]), statement: z.string().min(1).max(50000),
+  hint: z.string().max(10000).default(""),
   inputFormat: z.string().min(1).max(10000), outputFormat: z.string().min(1).max(10000), constraints: z.string().max(10000).default(""),
   sampleExamples: z.array(z.object({ input: z.string().max(100000), output: z.string().max(100000), explanation: z.string().max(10000).optional() }).strict()).max(20),
   startingBid: z.number().int().nonnegative(), maxBid: z.number().int().nonnegative().nullable().optional(),
@@ -86,13 +88,13 @@ export function createAdminRouter(prisma: PrismaClient, io: Server, codingCollab
       tx.team.findUnique({ where: { id: teamId }, select: { id: true } }),
       tx.score.findUnique({ where: { teamId } }),
       tx.teamProblem.findMany({ where: { teamId }, include: { problem: true } }),
-      tx.submission.findMany({ where: { teamId, kind: "SUBMIT", createdAt: { gte: event?.scoreResetAt ?? new Date(0) }, status: { in: ["ACCEPTED", "PARTIAL", "WRONG_ANSWER"] } }, orderBy: { createdAt: "asc" } }),
+      tx.submission.findMany({ where: { teamId, kind: "SUBMIT", createdAt: { gte: event?.scoreResetAt ?? new Date(0) }, status: { in: ["ACCEPTED", "PARTIAL", "WRONG_ANSWER", "RUNTIME_ERROR", "TIME_LIMIT", "MEMORY_LIMIT"] } }, orderBy: { createdAt: "asc" } }),
     ]);
     if (!team) return;
     const bestByProblem = new Map<string, (typeof submissions)[number]>();
     for (const submission of submissions) {
       const previous = bestByProblem.get(submission.problemId);
-      if (!previous || submission.score > previous.score) bestByProblem.set(submission.problemId, submission);
+      if (!previous || submission.score > previous.score || (submission.score === previous.score && submission.status === "ACCEPTED" && previous.status !== "ACCEPTED")) bestByProblem.set(submission.problemId, submission);
     }
     let solution = 0;
     let timing = 0;
@@ -283,6 +285,48 @@ export function createAdminRouter(prisma: PrismaClient, io: Server, codingCollab
     }
   });
 
+  router.get("/teams/:teamId/credits/history", async (req, res, next) => {
+    try {
+      const team = await prisma.team.findUnique({ where: { id: String(req.params.teamId) }, select: { id: true } });
+      if (!team) return res.status(404).json({ error: "Team not found" });
+      const entries = await prisma.auditLog.findMany({
+        where: { targetType: "Team", targetId: team.id, action: "team.physical_auction_credits_deducted" },
+        orderBy: { createdAt: "desc" },
+        take: 100,
+        include: { actor: { select: { email: true } } },
+      });
+      res.json({ history: entries.map((entry) => ({ id: entry.id, actor: entry.actor?.email ?? "Administrator", createdAt: entry.createdAt, ...(entry.details as { amount?: number; reason?: string; previousAvailableCredits?: number; availableCredits?: number }) })) });
+    } catch (error) { next(error); }
+  });
+
+  router.post("/teams/:teamId/credits/history/reset", async (req, res, next) => {
+    try {
+      const input = z.object({ confirmation: z.literal("RESET SPENDING HISTORY") }).strict().safeParse(req.body);
+      if (!input.success) return res.status(400).json({ error: 'Confirm with "RESET SPENDING HISTORY"' });
+      const event = await getEvent();
+      const result = await prisma.$transaction(async (tx) => {
+        const team = await tx.team.findUnique({ where: { id: String(req.params.teamId) }, select: { id: true } });
+        if (!team) throw Object.assign(new Error("Team not found"), { status: 404 });
+        const deleted = await tx.auditLog.deleteMany({
+          where: { eventId: event.id, targetType: "Team", targetId: team.id, action: "team.physical_auction_credits_deducted" },
+        });
+        await tx.auditLog.create({ data: {
+          eventId: event.id,
+          actorId: req.auth!.id,
+          action: "team.physical_auction_spending_history_reset",
+          targetType: "Team",
+          targetId: team.id,
+          details: { deletedEntries: deleted.count },
+        } });
+        return deleted.count;
+      });
+      res.json({ cleared: result });
+    } catch (error) {
+      if (error && typeof error === "object" && "status" in error) return res.status(Number((error as { status: number }).status)).json({ error: (error as { message?: string }).message ?? "Spending history reset rejected" });
+      next(error);
+    }
+  });
+
   router.post("/credits/reset", async (req, res, next) => {
     try {
       const input = z.object({ confirmation: z.literal("RESET ALL TEAM CREDITS") }).strict().safeParse(req.body);
@@ -316,7 +360,7 @@ export function createAdminRouter(prisma: PrismaClient, io: Server, codingCollab
       const team = await prisma.team.findUnique({
         where: { id: req.params.teamId },
         include: {
-          cards: { include: { card: { select: { id: true, name: true } } } },
+          cards: { where: { unassignedAt: null }, include: { card: { select: { id: true, name: true } } } },
           problems: { where: { unassignedAt: null }, include: { problem: { select: { id: true, problemCode: true, title: true } } }, orderBy: { problem: { problemCode: "asc" } } },
         },
       });
@@ -358,9 +402,33 @@ export function createAdminRouter(prisma: PrismaClient, io: Server, codingCollab
     }
   });
 
+  router.delete("/teams/:teamId/allocations/cards/:cardId", async (req, res, next) => {
+    try {
+      const event = await getEvent();
+      const result = await prisma.$transaction(async (tx) => {
+        const assignment = await tx.teamCard.findUnique({
+          where: { teamId_cardId: { teamId: String(req.params.teamId), cardId: String(req.params.cardId) } },
+          include: { card: { select: { name: true } } },
+        });
+        if (!assignment || assignment.unassignedAt) throw Object.assign(new Error("This power card is not assigned to the selected team"), { status: 404 });
+        const unassignedAt = new Date();
+        await tx.teamCard.update({ where: { id: assignment.id }, data: { unassignedAt } });
+        await tx.auditLog.create({ data: { eventId: event.id, actorId: req.auth!.id, action: "team.power_card_unassigned", targetType: "TeamCard", targetId: assignment.id, details: { teamId: assignment.teamId, cardId: assignment.cardId, cardName: assignment.card.name, unassignedAt: unassignedAt.toISOString(), activationHistoryPreserved: true } } });
+        const team = await tx.team.update({ where: { id: assignment.teamId }, data: { revision: { increment: 1 } }, select: { id: true, revision: true } });
+        return { teamId: team.id, revision: team.revision, card: assignment.card, unassignedAt };
+      }, { isolationLevel: "Serializable" });
+      io.to(`team:${result.teamId}`).emit("team.updated", { teamId: result.teamId, revision: result.revision });
+      io.to("event:admin").emit("team.updated", { teamId: result.teamId, revision: result.revision });
+      res.json({ unassigned: true, activationHistoryPreserved: true, ...result });
+    } catch (error) {
+      if (error && typeof error === "object" && "status" in error) return res.status(Number((error as { status: number }).status)).json({ error: (error as { message?: string }).message ?? "Unassign rejected" });
+      next(error);
+    }
+  });
+
   router.put("/teams/:teamId/allocations", async (req, res, next) => {
     try {
-      const input = z.object({ powerCardIds: z.array(z.string()).max(100).optional(), problemIds: z.array(z.string()).max(2).optional() }).strict().refine((data) => data.powerCardIds !== undefined || data.problemIds !== undefined).safeParse(req.body);
+      const input = z.object({ powerCardIds: z.array(z.string()).optional(), problemIds: z.array(z.string()).max(2).optional() }).strict().refine((data) => data.powerCardIds !== undefined || data.problemIds !== undefined).safeParse(req.body);
       if (!input.success) return res.status(400).json({ error: "Provide power card selections or up to two algorithm selections" });
       if ((input.data.powerCardIds && new Set(input.data.powerCardIds).size !== input.data.powerCardIds.length) || (input.data.problemIds && new Set(input.data.problemIds).size !== input.data.problemIds.length)) return res.status(400).json({ error: "Allocation IDs must be unique" });
       const team = await prisma.team.findUnique({ where: { id: req.params.teamId } });
@@ -375,8 +443,12 @@ export function createAdminRouter(prisma: PrismaClient, io: Server, codingCollab
       if (running > 0) return res.status(409).json({ error: "A team with an active coding session cannot be reallocated" });
       await prisma.$transaction(async (tx) => {
         if (input.data.powerCardIds !== undefined) {
-          await tx.teamCard.deleteMany({ where: { teamId: team.id } });
-          if (cards.length) await tx.teamCard.createMany({ data: cards.map((card) => ({ teamId: team.id, cardId: card.id, usesRemaining: card.usageLimit })) });
+          await tx.teamCard.updateMany({ where: { teamId: team.id, unassignedAt: null, cardId: { notIn: cards.map((card) => card.id) } }, data: { unassignedAt: new Date() } });
+          for (const card of cards) await tx.teamCard.upsert({
+            where: { teamId_cardId: { teamId: team.id, cardId: card.id } },
+            update: { unassignedAt: null },
+            create: { teamId: team.id, cardId: card.id, usesRemaining: card.usageLimit },
+          });
         }
         if (input.data.problemIds !== undefined) {
           if (problems.length > 2) throw Object.assign(new Error("A team can have at most two active algorithms"), { status: 409 });
@@ -515,6 +587,8 @@ export function createAdminRouter(prisma: PrismaClient, io: Server, codingCollab
       const input = CardInput.safeParse(req.body);
       if (!input.success) return res.status(400).json({ error: "Invalid power card", details: input.error.flatten() });
       const event = await getEvent();
+      const duplicate = await prisma.powerCard.findFirst({ where: { eventId: event.id, cardCode: input.data.cardCode, version: 1 }, select: { id: true } });
+      if (duplicate) return res.status(409).json({ error: `Power card ID ${input.data.cardCode} is already used for version 1` });
       const card = await prisma.powerCard.create({ data: { eventId: event.id, ...input.data, benefits: input.data.benefits, published: false } });
       await audit(req.auth!.id, "power_card.draft_created", "PowerCard", card.id, { name: card.name });
       const { imageData, ...savedCard } = card;
@@ -528,6 +602,9 @@ export function createAdminRouter(prisma: PrismaClient, io: Server, codingCollab
       if (!input.success) return res.status(400).json({ error: "Invalid power card", details: input.error.flatten() });
       const current = await prisma.powerCard.findUnique({ where: { id: req.params.cardId } });
       if (!current) return res.status(404).json({ error: "Power card not found" });
+      const nextVersion = current.published ? current.version + 1 : current.version;
+      const duplicate = await prisma.powerCard.findFirst({ where: { eventId: current.eventId, cardCode: input.data.cardCode, version: nextVersion, id: { not: current.id } }, select: { id: true } });
+      if (duplicate) return res.status(409).json({ error: `Power card ID ${input.data.cardCode} is already used for version ${nextVersion}` });
       const imageData = input.data.imageData === undefined ? current.imageData : input.data.imageData;
       const card = current.published
         ? await prisma.powerCard.create({ data: { eventId: current.eventId, supersedesId: current.id, version: current.version + 1, ...input.data, imageData, benefits: input.data.benefits, published: false } })

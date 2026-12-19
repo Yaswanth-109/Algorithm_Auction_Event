@@ -8,7 +8,11 @@ export async function settleAuction(prisma: PrismaClient, auctionId: string, act
     for (const item of auction.items.filter((row) => row.status === "ACTIVE")) {
       if (item.highestTeamId) {
         await tx.team.update({ where: { id: item.highestTeamId }, data: { credits: { decrement: item.currentBid }, reservedCredits: { decrement: item.currentBid }, revision: { increment: 1 } } });
-        if (item.cardId) await tx.teamCard.create({ data: { teamId: item.highestTeamId, cardId: item.cardId } });
+        if (item.cardId) await tx.teamCard.upsert({
+          where: { teamId_cardId: { teamId: item.highestTeamId, cardId: item.cardId } },
+          update: { unassignedAt: null },
+          create: { teamId: item.highestTeamId, cardId: item.cardId },
+        });
         if (item.problemId) await tx.teamProblem.create({ data: { teamId: item.highestTeamId, problemId: item.problemId } });
       }
       await tx.auctionItem.update({ where: { id: item.id }, data: { status: item.highestTeamId ? "SOLD" : "CLOSED", revision: { increment: 1 } } });

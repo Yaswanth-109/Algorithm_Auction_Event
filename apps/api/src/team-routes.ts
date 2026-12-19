@@ -25,7 +25,7 @@ export function createTeamRouter(prisma: PrismaClient, io: Server) {
       const [team, event] = await Promise.all([
         prisma.team.findUnique({ where: { id }, include: {
           users: { select: { id: true, email: true, teamSlot: true, active: true } },
-          cards: { include: { card: { select: { id: true, name: true, description: true, benefits: true, conditions: true, usageLimit: true, effectType: true, effectValue: true } } } },
+          cards: { where: { unassignedAt: null }, include: { card: { select: { id: true, name: true, description: true, benefits: true, conditions: true, usageLimit: true, effectType: true, effectValue: true } } } },
           problems: { where: { unassignedAt: null, problem: { published: true } }, include: { problem: { include: { _count: { select: { testCases: true } }, testCases: { where: { isSample: true }, orderBy: { position: "asc" }, select: { input: true, expected: true, position: true } } } } } },
           score: true,
         } }),
@@ -92,7 +92,7 @@ export function createTeamRouter(prisma: PrismaClient, io: Server) {
       } });
       const teams = await prisma.team.findMany({ where: { active: true }, orderBy: { teamCode: "asc" }, select: {
         id: true, teamCode: true, name: true,
-        cards: { select: { card: { select: { id: true, name: true, published: true } } } },
+        cards: { where: { unassignedAt: null }, select: { card: { select: { id: true, name: true, published: true } } } },
         problems: { where: { unassignedAt: null, problem: { published: true } }, select: { problem: { select: { id: true, problemCode: true, title: true, difficulty: true } } } },
       } });
       const card = event?.displayCard?.published ? event.displayCard : null;
@@ -123,8 +123,8 @@ export function createTeamRouter(prisma: PrismaClient, io: Server) {
       const id = teamId(req);
       if (!id) return res.status(403).json({ error: "Team account required" });
       const key = z.string().min(8).max(100).regex(/^[A-Za-z0-9._:-]+$/).safeParse(req.get("Idempotency-Key"));
-      const input = z.object({ problemId: z.string().optional() }).strict().safeParse(req.body ?? {});
-      if (!key.success || !input.success) return res.status(400).json({ error: "Provide a valid idempotency key and optional problem selection" });
+      const input = z.object({ problemId: z.string().min(1) }).strict().safeParse(req.body ?? {});
+      if (!key.success || !input.success) return res.status(400).json({ error: "Choose an algorithm for this power card" });
       const event = await prisma.event.findFirst({ orderBy: { createdAt: "asc" } });
       if (!event || event.status !== "LIVE") return res.status(409).json({ error: "Power cards can only be activated while the event is LIVE" });
       const result = await prisma.$transaction(async (tx) => {
@@ -133,23 +133,29 @@ export function createTeamRouter(prisma: PrismaClient, io: Server) {
           if (existing.teamCard.teamId !== id || existing.actorId !== req.auth!.id || existing.teamCard.cardId !== req.params.cardId) throw Object.assign(new Error("Idempotency key was already used for another card action"), { status: 409 });
           return { activation: existing, repeated: true, timerUpdate: null as { sessionId: string; deadlineAt: Date } | null };
         }
-        let timerUpdate: { sessionId: string; deadlineAt: Date } | null = null;
         const assignment = await tx.teamCard.findUnique({ where: { teamId_cardId: { teamId: id, cardId: String(req.params.cardId) } }, include: { card: true } });
-        if (!assignment) throw Object.assign(new Error("Power card is not assigned to this team"), { status: 404 });
-        if (assignment.usesRemaining !== null && assignment.usesRemaining <= 0) throw Object.assign(new Error("This power card has no uses remaining"), { status: 409 });
-        let problemId: string | null = input.data.problemId ?? null;
-        if (assignment.card.effectType === "TIME_EXTENSION") {
-          if (!problemId) throw Object.assign(new Error("Select the active problem to extend"), { status: 400 });
-          const session = await tx.codingSession.findFirst({ where: { teamId: id, problemId, endedAt: null, deadlineAt: { gt: new Date() } } });
-          if (!session) throw Object.assign(new Error("No active timer exists for that assigned problem"), { status: 409 });
-          const updatedSession = await tx.codingSession.update({ where: { id: session.id }, data: { deadlineAt: new Date(session.deadlineAt.getTime() + assignment.card.effectValue * 1000), revision: { increment: 1 } } });
-          timerUpdate = { sessionId: session.id, deadlineAt: updatedSession.deadlineAt };
-        } else if (problemId) return Promise.reject(Object.assign(new Error("This card does not target a problem"), { status: 400 }));
+        if (!assignment || assignment.unassignedAt) throw Object.assign(new Error("Power card is not assigned to this team"), { status: 404 });
+        const problemId = input.data.problemId;
+        if (assignment.card.effectType === "TIME_EXTENSION") throw Object.assign(new Error("Time extension cards are managed by the administrator"), { status: 403 });
+        if (!["HINT", "TEST_CASE_REVEAL", "CREDIT_GRANT", "SCORE_BONUS"].includes(assignment.card.effectType)) throw Object.assign(new Error("This card cannot be used in the coding platform"), { status: 409 });
+        const problemAssignment = await tx.teamProblem.findUnique({ where: { teamId_problemId: { teamId: id, problemId } } });
+        if (!problemAssignment || problemAssignment.unassignedAt) throw Object.assign(new Error("That algorithm is not assigned to this team"), { status: 403 });
+        const activeSession = await tx.codingSession.findFirst({ where: { teamId: id, problemId, endedAt: null, deadlineAt: { gt: new Date() } } });
+        if (!activeSession) throw Object.assign(new Error("Open this algorithm’s coding round before using a card"), { status: 409 });
+        const alreadyUsed = await tx.powerCardActivation.findFirst({ where: { teamCardId: assignment.id, problemId, effectType: assignment.card.effectType } });
+        if (alreadyUsed) throw Object.assign(new Error("This card has already been used for this algorithm"), { status: 409 });
         const activatedAt = new Date();
-        if (assignment.usesRemaining !== null) {
-          const consumed = await tx.teamCard.updateMany({ where: { id: assignment.id, usesRemaining: { gt: 0 } }, data: { usesRemaining: { decrement: 1 }, activatedAt } });
-          if (consumed.count !== 1) throw Object.assign(new Error("This power card has no uses remaining"), { status: 409 });
-        } else await tx.teamCard.update({ where: { id: assignment.id }, data: { activatedAt } });
+        const usageUpdate = await tx.teamCard.updateMany({
+          where: {
+            id: assignment.id,
+            ...(assignment.usesRemaining === null ? {} : { usesRemaining: { gt: 0 } }),
+          },
+          data: {
+            activatedAt,
+            ...(assignment.usesRemaining === null ? {} : { usesRemaining: { decrement: 1 } }),
+          },
+        });
+        if (usageUpdate.count !== 1) throw Object.assign(new Error("This power card has no uses remaining"), { status: 409 });
         if (assignment.card.effectType === "CREDIT_GRANT") {
           await tx.team.update({ where: { id }, data: { credits: { increment: assignment.card.effectValue }, revision: { increment: 1 } } });
           const currentEvent = await tx.event.findUnique({ where: { id: event.id }, select: { creditBonusAwardedAt: true } });
@@ -161,19 +167,26 @@ export function createTeamRouter(prisma: PrismaClient, io: Server) {
         }
         if (assignment.card.effectType === "SCORE_BONUS") {
           const score = await tx.score.findUnique({ where: { teamId: id } });
-          if (score) {
-            const newAdjustments = score.adjustments + assignment.card.effectValue;
-            await tx.score.update({ where: { teamId: id }, data: { adjustments: newAdjustments, total: score.solution + score.timing + score.creditBonus + newAdjustments, revision: { increment: 1 } } });
-            await tx.scoreAdjustment.create({ data: { teamId: id, actorId: req.auth!.id, oldValue: score.adjustments, newValue: newAdjustments, reason: `Power card activated: ${assignment.card.name}` } });
-          }
+          const oldAdjustments = score?.adjustments ?? 0;
+          const newAdjustments = oldAdjustments + assignment.card.effectValue;
+          await tx.score.upsert({
+            where: { teamId: id },
+            create: { teamId: id, adjustments: newAdjustments, total: newAdjustments },
+            update: { adjustments: newAdjustments, total: (score?.solution ?? 0) + (score?.timing ?? 0) + (score?.creditBonus ?? 0) + newAdjustments, revision: { increment: 1 } },
+          });
+          await tx.scoreAdjustment.create({ data: { teamId: id, actorId: req.auth!.id, oldValue: oldAdjustments, newValue: newAdjustments, reason: `Power card activated: ${assignment.card.name}` } });
         }
         const activation = await tx.powerCardActivation.create({ data: { teamCardId: assignment.id, actorId: req.auth!.id, problemId, idempotencyKey: key.data, effectType: assignment.card.effectType, effectValue: assignment.card.effectValue } });
         await tx.auditLog.create({ data: { eventId: event.id, actorId: req.auth!.id, action: "power_card.activated", targetType: "PowerCardActivation", targetId: activation.id, details: { teamId: id, cardId: assignment.cardId, effectType: assignment.card.effectType, effectValue: assignment.card.effectValue, problemId } } });
-        return { activation, repeated: false, timerUpdate };
+        return { activation, repeated: false };
       }, { isolationLevel: "Serializable" });
       emitTeam(id, Date.now());
-      if (result.timerUpdate) io.to(`team:${id}`).emit("coding.timer.updated", { sessionId: result.timerUpdate.sessionId, deadlineAt: result.timerUpdate.deadlineAt.toISOString(), serverNow: Date.now() });
-      if (!result.repeated) io.to("event:admin").emit("leaderboard.updated", { revision: Date.now() });
+      io.to(`team:${id}`).emit("power_card.updated", { problemId: result.activation.problemId });
+      if (!result.repeated && result.activation.effectType === "SCORE_BONUS") {
+        const revision = Date.now();
+        io.to("event:admin").emit("leaderboard.updated", { revision });
+        io.to("event:teams").emit("leaderboard.updated", { revision });
+      }
       res.status(result.repeated ? 200 : 201).json(result);
     } catch (error) {
       if (error && typeof error === "object" && "status" in error) return res.status(Number((error as { status: number }).status)).json({ error: (error as { message?: string }).message ?? "Card activation rejected" });
@@ -249,7 +262,13 @@ export function createTeamRouter(prisma: PrismaClient, io: Server) {
       const serverNow = Date.now();
       const remainingSeconds = Math.max(0, Math.ceil((session.deadlineAt.getTime() - serverNow) / 1000));
       const hasSubmitted = await prisma.submission.count({ where: { teamId: id, problemId: session.problemId, kind: "SUBMIT" } }) > 0;
-      res.json({ serverNow, session: { id: session.id, startedAt: session.startedAt, deadlineAt: session.deadlineAt, remainingSeconds, endedAt: session.endedAt, savedCode: session.savedCode, language: session.language, revision: session.revision, hasSubmitted }, problem: session.problem });
+      const cardAssignments = await prisma.teamCard.findMany({ where: { teamId: id, unassignedAt: null }, include: { card: true, activations: { where: { problemId: session.problemId }, select: { id: true, effectType: true, createdAt: true } } }, orderBy: { card: { name: "asc" } } });
+      const hintRevealed = cardAssignments.some((assignment) => assignment.activations.some((activation) => activation.effectType === "HINT"));
+      const testCasesRevealed = cardAssignments.some((assignment) => assignment.activations.some((activation) => activation.effectType === "TEST_CASE_REVEAL"));
+      const revealedTestCases = testCasesRevealed ? await prisma.testCase.findMany({ where: { problemId: session.problemId, isSample: false }, orderBy: { position: "asc" }, select: { input: true, expected: true, position: true } }) : [];
+      const powerCards = cardAssignments.map((assignment) => ({ id: assignment.card.id, teamCardId: assignment.id, name: assignment.card.name, description: assignment.card.description, effectType: assignment.card.effectType, usesRemaining: assignment.usesRemaining, usedForAlgorithm: assignment.activations.some((activation) => activation.effectType === assignment.card.effectType) }));
+      const { hint, ...problem } = session.problem;
+      res.json({ serverNow, session: { id: session.id, startedAt: session.startedAt, deadlineAt: session.deadlineAt, remainingSeconds, endedAt: session.endedAt, savedCode: session.savedCode, language: session.language, revision: session.revision, hasSubmitted }, problem: { ...problem, hint: hintRevealed ? hint : null, hintRevealed, testCases: testCasesRevealed ? [...session.problem.testCases, ...revealedTestCases] : session.problem.testCases }, powerCards });
     } catch (error) { next(error); }
   });
 
@@ -262,10 +281,13 @@ export function createTeamRouter(prisma: PrismaClient, io: Server) {
       const now = new Date();
       if (session.deadlineAt > now) return res.status(409).json({ error: "The coding session is still active" });
       if (!session.endedAt) {
-        await prisma.$transaction([
-          prisma.codingSession.updateMany({ where: { id: session.id, endedAt: null, deadlineAt: { lte: now } }, data: { endedAt: now } }),
-          prisma.teamProblem.updateMany({ where: { teamId: id, problemId: session.problemId, status: "IN_PROGRESS" }, data: { status: "TIME_EXPIRED" } }),
-        ]);
+        const expired = await prisma.$transaction(async (tx) => {
+          const updated = await tx.codingSession.updateMany({ where: { id: session.id, endedAt: null, deadlineAt: { lte: now } }, data: { endedAt: now } });
+          if (!updated.count) return false;
+          await tx.teamProblem.updateMany({ where: { teamId: id, problemId: session.problemId, status: "IN_PROGRESS" }, data: { status: "TIME_EXPIRED" } });
+          return true;
+        });
+        if (!expired) return res.status(409).json({ error: "The coding session is still active" });
         emitTeam(id, Date.now());
       }
       res.json({ expired: true });

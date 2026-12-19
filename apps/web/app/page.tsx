@@ -46,7 +46,7 @@ export default function Home() {
       <div className="hero-copy">
         <div className="eyebrow"><span /> COMPETITION STARTS WITH A SMART MOVE</div>
         <h1>Bid smart.<br /><em>Crack the code.</em></h1>
-        <p className="intro">A 90-minute strategy and programming arena. Each two-person team starts with 1,000 credits, bids in two auctions, then tackles two algorithms in Python, Java, C, or C++.</p>
+        <p className="intro">A 90-minute strategy and programming arena. Each two-person team starts with 1,000 credits, receives cards and algorithms through the physical auction, then tackles two algorithms in Python, Java, C, or C++.</p>
         <div className="stats"><div><strong>90 <small>MIN</small></strong><span>EVENT DURATION</span></div><div><strong>1,000</strong><span>STARTING CREDITS</span></div><div><strong>20 <small>MIN</small></strong><span>PER ALGORITHM</span></div></div>
       </div>
       <div className="auth-card">

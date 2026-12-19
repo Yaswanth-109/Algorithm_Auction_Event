@@ -1,34 +1,78 @@
-# Development and delivery
+# Development and operations
 
-## Local setup (planned)
+## Requirements
 
-Prerequisites: Node.js 22+, npm, and Docker Compose. Copy `.env.example` to `.env`, replace example secrets, and do not commit `.env`.
+- Node.js 22 or newer and npm.
+- Docker Desktop with the Linux container engine for PostgreSQL and the local code runner.
+- Windows PowerShell, WSL, or Linux. Keep the project and `node_modules` in the same operating system environment; do not share Windows and WSL dependencies.
 
-For local code execution, set `EXECUTION_BACKEND=docker` in `.env`, then build the isolated runner image with `docker build -t algorithm-auction-runner:local -f infra/runner/Dockerfile infra/runner`. This runner works with Docker Desktop's cgroup v2 engine and supports Python, Java, C, and C++. Each run uses an ephemeral container with no network, a read-only base filesystem, and CPU, memory, process-count, and output limits. Keep Docker available to the API user.
+## Local setup
 
-Team coding sessions use Yjs-backed live co-editing over the authenticated Socket.IO connection. Concurrent edits merge in the shared document, and the API persists the merged text and Yjs state to PostgreSQL. Apply the `CodingSession.collabState` migration with `npm run db:deploy -w @algorithm-auction/api` before starting the updated API.
+Run commands from the repository root. In PowerShell:
 
-Install dependencies from the repository root with `npm install`. Start PostgreSQL with `docker compose up -d postgres`, then apply the schema with `npm run db:migrate`. To provision the 22 generated accounts (two admins and ten two-member teams), keep the ignored `credentials.seed.json` at the repository root and run `npm run accounts:provision`. This command creates all accounts atomically and refuses to overwrite any matching account or team code. The matching workbook is `Algorithm_Auction_Credentials.xlsx`; treat it as sensitive because it contains passwords. Start the API and web services with `npm run dev`.
+```powershell
+Copy-Item .env.example .env
+npm install
+docker compose up -d postgres
+npm run db:migrate
+npm run runner:build
+npm run dev
+```
 
-### Access from other devices on the LAN
+Edit `.env` before starting the app. Set `SESSION_SECRET` to a random value of at least 32 characters. The example database URL and local PostgreSQL credentials are for development only. Do not commit `.env` or use those credentials in a public deployment.
 
-The development API and web server bind to all network interfaces. `npm run dev` detects the host's current LAN IPv4 address, prints the browser and API readiness URLs, and sets `WEB_ORIGIN` and `NEXT_PUBLIC_API_URL` for that run. In development, the browser derives the API hostname from the address used to open the page, and the API allows the detected LAN origins plus localhost. It checks for address changes every five seconds and restarts the web and API services when the host changes networks. On WSL it tries to read the Windows host's active physical network address. Clients must be on a reachable network, and Windows Defender Firewall must allow inbound TCP ports 3000 and 4000. WSL2 NAT may also require forwarding those ports from Windows to WSL. PostgreSQL remains bound to localhost and should not be exposed to the LAN.
+The root `npm run dev` script starts the API and web app, detects a usable LAN IPv4 address, and prints the URLs. Open `http://localhost:3000` on the host. Other devices can use the printed LAN URL when they can reach the host. Keep the terminal running. Windows Defender Firewall must allow inbound TCP 3000 and 4000. PostgreSQL binds to localhost and should not be exposed to the LAN. WSL2 NAT may require Windows port forwarding for LAN access.
 
-On Windows and WSL, do not share `node_modules` between the two environments: native packages such as esbuild and Next.js SWC are platform-specific. Keep a separate project working copy and dependency installation in the WSL Linux filesystem (for example, under `~/projects`), and run both `npm install` and `npm run dev` there. Alternatively, run both commands from Windows, but do not switch environments while reusing the same `node_modules`.
+To stop the services, press Ctrl+C in the development terminal. PostgreSQL can remain running; stop it with `docker compose down` when finished. This preserves the database volume. To delete local database contents, explicitly remove the `algorithm-auction-postgres` volume.
 
-## Configuration contract
+## Accounts
 
-The API requires `DATABASE_URL`, `SESSION_SECRET` (at least 32 random bytes), `WEB_ORIGIN`, and `PORT`. Set `EXECUTION_BACKEND=docker` for the local isolated runner, or `EXECUTION_BACKEND=judge0` with `JUDGE0_URL` and `JUDGE0_AUTH_TOKEN` for a separate Judge0 service. Production requires HTTPS, secure cookies, a managed PostgreSQL instance, protected secrets, and a sandbox configured with network isolation and resource limits. Never put secrets in `NEXT_PUBLIC_*` variables.
+The app does not create default accounts. For the generated event accounts, place the provided `credentials.seed.json` in the repository root and run:
 
-## Phase status
+```powershell
+npm run accounts:provision
+```
 
-- Architecture and normalized initial schema: in progress.
-- Authentication, team/catalog/event APIs, auctions, allocations, coding sessions, Judge0 queue, scoring and leaderboard APIs: implemented.
-- Database migration is checked in; apply it locally against PostgreSQL before launching the API.
-- API and web production builds and domain unit tests are part of the verification pass.
-- Deployment and full PostgreSQL/Judge0 end-to-end verification: pending until those services are configured.
-- No code runner or real-time feature should be considered operational until the corresponding service and integration checks are completed.
+The provisioning command creates two administrators and ten two-member teams in one transaction and refuses to overwrite matching account or team codes. Store the generated credentials workbook securely; it contains passwords. For a single administrator, use `npm run admin:create -w @algorithm-auction/api` and follow the prompts.
 
-## Release checklist
+## Local code execution
 
-Before an event: apply and review migrations; provision an admin securely; configure event rules and sandbox limits; exercise two-member synchronization, simultaneous bids, timer expiry, hidden-case handling, score idempotency, admin access controls, backups, and reconnect recovery; review audit records; deploy behind HTTPS; verify monitoring and restore procedures.
+The example `.env` selects `EXECUTION_BACKEND=docker`. Build the runner image with `npm run runner:build`. Docker must remain available to the API process. The runner uses an ephemeral container with no network, a read-only base filesystem, and CPU, memory, process, and output limits. It supports Python, Java, C, and C++.
+
+After the API is running, verify the runner integration from a second terminal:
+
+```powershell
+npm run runner:smoke -w @algorithm-auction/api
+```
+
+The smoke command compiles/runs one input-output case in each supported language. If Docker is unavailable, set `EXECUTION_BACKEND=disabled` to run the web/API without code execution, or configure a separately secured Judge0-compatible service using `EXECUTION_BACKEND=judge0`, `JUDGE0_URL`, and (if required) `JUDGE0_AUTH_TOKEN`. Do not enable execution for a real event until the sandbox limits and service connectivity have been checked.
+
+## Database changes
+
+For a new local database, `npm run db:migrate` applies checked-in migrations and generates the Prisma client. For an already provisioned deployment, apply reviewed migrations with:
+
+```powershell
+npm run db:deploy -w @algorithm-auction/api
+```
+
+Do not use `prisma migrate dev` against production. Back up production data before applying schema changes.
+
+## Local network access
+
+The development launcher detects the host's active private IPv4 address and sets the web/API origins for that run. On Windows and WSL it queries the Windows physical network adapters; on Linux it filters virtual interfaces. A network address change causes the API and web processes to restart. All devices must be on a network that permits client-to-host traffic; guest Wi-Fi isolation or firewall rules can still block access. Never expose PostgreSQL port 5432 or the development server directly to the public internet.
+
+## Useful checks
+
+```powershell
+npm run build
+npm test
+npm run runner:smoke -w @algorithm-auction/api
+```
+
+The build compiles the shared package, API, and web app. Unit tests cover domain calculations and output comparison. The runner smoke check needs Docker and the runner image. Database-backed and browser end-to-end verification also need a running PostgreSQL database and configured execution service; a successful build or unit test alone does not verify those integrations.
+
+## Implemented features and operational limits
+
+The application includes admin and team workflows, auctions, allocation, server-timed coding sessions, collaborative editing, submissions, scoring, and the leaderboard. Real-time messages are invalidation updates; persisted API/database state remains authoritative. The local runner and the Judge0 adapter are supported execution paths.
+
+Before using the app for an event, verify database migrations and backups, admin account access, event configuration, two-member collaboration/reconnect, auction contention, timer expiry/extension, hidden-case isolation, score recalculation, and sandbox limits in the target environment. Production deployment additionally requires HTTPS, strong secrets, protected database access, monitoring, and tested restore procedures.
